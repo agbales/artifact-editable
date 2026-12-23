@@ -66,15 +66,18 @@
   function render(el) {
     const text = shownText(el);
     el.classList.toggle("edited", text !== el.dataset.base);
+    el.classList.toggle("removed", text === "");
     el.classList.toggle("breaks", text.includes("\n"));
     if (el !== document.activeElement && el.textContent !== text) el.textContent = text;
   }
 
-  // The edit to store for what the element now holds: null when it's empty or matches the original.
+  // The edit to store for what the element now holds: null when it matches the original.
+  // An empty element is stored as text "": it is hidden outside edit mode.
   // Keeps a leading or trailing space the original had, since it may separate it from its neighbour.
   function editFrom(el) {
     const original = el.dataset.orig, body = clean(el.textContent);
-    if (!body || body === norm(original)) return null;
+    if (body === norm(original)) return null;
+    if (!body) return { original, text: "" };
     const pad = edge => (edge.test(original) ? " " : "");
     return { original, text: pad(/^\s/) + body + pad(/\s$/) };
   }
@@ -129,6 +132,8 @@
 .editing [data-k]:focus{outline:2px solid #3774cf;outline-offset:2px}
 .editing [data-k].edited{background:rgb(55 116 207 / .14)}
 [data-k].breaks{white-space:pre-line}
+body:not(.editing) [data-k].removed{display:none}
+.editing [data-k]:empty::before{content:"Removed · type to add text";font-style:italic;opacity:.5}
 #editbar{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px);background:#151513;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;font:500 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgb(0 0 0 / .25)}
 #editbar[hidden]{display:none}
 #editbar button{font:600 14px system-ui,sans-serif;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;background:#fff;color:#151513}
@@ -222,6 +227,7 @@
     const edit = editFrom(el);
     if (edit) saved[key] = edit; else delete saved[key];
     el.classList.toggle("edited", !!edit);
+    el.classList.toggle("removed", !!edit && edit.text === "");
     bar.say(`${editedCount()} · Saving…`);
     env.store.save(key, edit).then(
       () => bar.flash(`${editedCount()} · Saved`, () => { if (editing) bar.say(editedCount()); }),

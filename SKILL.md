@@ -70,7 +70,7 @@ Otherwise, a rewrite of an edited line silently hides the user's saved edit.
 6. **Verify.**
    - `db_write` with `asLevel: "interact"` setting `copy/permtest` must be refused (it reports `not-found`). If it succeeds, the rule didn't take: delete the document and fix step 4.
    - Pull the inserted script out of the page and run `node --check` on it.
-7. **Report.** Say you updated the artifact (never "published"), and give the edit link `https://claude.ai/artifact/<id>#edit`. Add the controls: click text to edit, Shift+Enter adds a line break, Enter or Escape finishes, the up and down arrows move between texts at the first or last line, a blue tint marks edited text, the bottom bar shows save status, **Done** leaves edit mode. Clearing a box or retyping the original undoes that edit. Only the owner and editors can save.
+7. **Report.** Say you updated the artifact (never "published"), and give the edit link `https://claude.ai/artifact/<id>#edit`. Add the controls: click text to edit, Shift+Enter adds a line break, Enter or Escape finishes, the up and down arrows move between texts at the first or last line, a blue tint marks edited text, the bottom bar shows save status, **Done** leaves edit mode. Clearing a box removes that text: it is hidden on the page and shows as a "Removed" placeholder in edit mode, where typing brings it back. Retyping the original undoes the edit. Only the owner and editors can save.
 
 ## Bake edits into the HTML
 
@@ -79,6 +79,7 @@ When the user says bake, keep, apply, or make permanent:
 1. `db_list` the `copy` collection. Each document has `key`, `original`, `text`, and a `version`.
 2. `read_artifact`. For each document, find `original` in the source:
    - In HTML text: replace it with `text`, escaping `& < >`. Write each line break (`\n`, typed with Shift+Enter) as `<br>`.
+   - `text` is empty: the text was removed. Delete the element that held it, or the part of the string it came from, and check nothing around it is left dangling (an empty list, a separator, a heading with no body).
    - In a JSON data block or a JS string: replace it there, escaping for that context (JSON: `"` and `\`, and write `<` as `\u003c`). Keep line breaks as `\n`, and make sure the element that shows the text has `white-space: pre-line`, or the breaks won't show.
    - Found more than once, or not at all: use the `key` path to pick the right one. If it's still unclear, list it and ask.
 3. Show the user each change as `before → after`, then apply them all in one `edit_version`.
