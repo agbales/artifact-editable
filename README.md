@@ -2,7 +2,9 @@
 
 A Claude Code skill that makes the text on any claude.ai artifact editable in place, saving each change as you type.
 
-<!-- demo video goes here -->
+![Editing the headline and intro of a demo bakery artifact in place, with the bar counting edited sections](docs/demo.gif)
+
+[Watch the full-quality video](docs/demo.mp4)
 
 ## Install
 
