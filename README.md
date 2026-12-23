@@ -9,7 +9,7 @@ A Claude Code skill that makes the text on any claude.ai artifact editable in pl
 ## Install
 
 ```sh
-git clone <this repo> ~/.claude/skills/claude-artifact-editable
+git clone https://github.com/agbales/claude-artifact-editable.git ~/.claude/skills/claude-artifact-editable
 ```
 
 Claude Code needs the claude.ai artifacts connector, which provides the `claude-artifacts` tools.
