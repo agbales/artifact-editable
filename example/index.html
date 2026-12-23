@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Juniper Street Bakery</title>
+<meta name="claude:search" content="A one-page website for a small neighbourhood bakery, with a bold mustard header, a drawn loaf of bread, this week's bakes with prices, opening hours and a short story. A sample landing page used to show text being edited in place.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#16130f);--ink:light-dark(#1d1a16,#f4efe6);--muted:light-dark(#5e574d,#b8afa2);--field:#f2c230;--fieldink:#1d1a16;--accent:light-dark(#d9381e,#ff6a4d);--rule:light-dark(#ece6dc,#2e2a24);--card:light-dark(#faf7f1,#1f1b16)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;margin:0;line-height:1.05}
+h1{font-size:clamp(40px,7vw,64px)}
+h2{font-size:clamp(30px,4vw,40px)}
+h3{font-size:21px;line-height:1.2}
+p{margin:0}
+.in{max-width:1180px;margin:0 auto;padding-inline:20px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:18px;font-weight:600}
+nav .logo{font:700 20px Fraunces,Georgia,serif}
+nav ul{display:flex;gap:20px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+#hero{background:var(--field);color:var(--fieldink)}
+#hero .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center;padding-block:28px 56px}
+#hero .lede{font-size:19px;max-width:34ch;margin-top:18px}
+#hero .cta{display:inline-block;margin-top:26px;background:var(--fieldink);color:var(--field);font-weight:600;padding:13px 24px;border-radius:999px;text-decoration:none}
+#hero svg{width:100%;height:auto;display:block}
+@media(max-width:760px){#hero .in{grid-template-columns:1fr}}
+section{padding-block:56px}
+.head{display:grid;gap:8px;margin-bottom:28px;max-width:60ch}
+.head p{color:var(--muted)}
+#bakes ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+#bakes li{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:8px;align-content:start}
+#bakes .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#bakes .price{font-weight:600;color:var(--accent);white-space:nowrap}
+#bakes li p{color:var(--muted);font-size:15.5px}
+#visit .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:40px}
+#hours{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#hours li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--rule)}
+#story p+p{margin-top:14px}
+footer{border-top:1px solid var(--rule);padding-block:24px;color:var(--muted);font-size:14px}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+  <header id="hero">
+    <div class="in">
+      <div>
+        <nav aria-label="Main"><span class="logo">Juniper Street</span></nav>
+        <h1>Bread worth getting up early for</h1>
+        <p class="lede">Slow-fermented sourdough, flaky pastries and one very good cinnamon bun, baked every morning on Juniper Street.</p>
+        <a class="cta" href="#bakes">See this week's bakes</a>
+      </div>
+      <svg viewBox="0 0 400 300" role="img" aria-label="A drawn loaf of sourdough beside a croissant">
+        <ellipse cx="200" cy="262" rx="170" ry="16" fill="#1d1a16" opacity=".12"/>
+        <path d="M60 220c-6-70 52-128 140-128s146 58 140 128c-2 22-24 34-50 34H110c-26 0-48-12-50-34z" fill="#b8692b"/>
+        <path d="M78 214c-4-58 46-106 122-106s126 48 122 106" fill="none" stroke="#d98a45" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+        <path d="M130 132c18 18 22 44 14 70M190 120c16 22 18 50 8 78M250 126c14 20 14 46 4 72" fill="none" stroke="#f4dcb4" stroke-width="9" stroke-linecap="round"/>
+        <g transform="translate(250 196) rotate(-12)">
+          <path d="M0 40C10 6 40-6 70-6s60 12 70 46c-30 14-110 14-140 0z" fill="#d9903a"/>
+          <path d="M40 2c4 14 4 26 0 38M70-4c4 16 4 30 0 44M100 2c-4 14-4 26 0 38" fill="none" stroke="#a85f1e" stroke-width="6" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+  </header>
+
+  <section id="bakes">
+    <div class="in">
+      <div class="head">
+        <h2>This week's bakes</h2>
+        <p>Everything below is baked fresh each morning. When it's gone, it's gone.</p>
+      </div>
+      <ul>
+        <li><div class="row"><h3>Country sourdough</h3><span class="price">$9</span></div><p>Our everyday loaf. Wheat and a little rye, fermented for 36 hours.</p></li>
+        <li><div class="row"><h3>Butter croissant</h3><span class="price">$4.50</span></div><p>Three days from dough to oven, with cultured butter folded in by hand.</p></li>
+        <li><div class="row"><h3>Cardamom bun</h3><span class="price">$5</span></div><p>A knotted Swedish-style bun, rolled in fresh-ground cardamom sugar.</p></li>
+        <li><div class="row"><h3>Seeded rye</h3><span class="price">$10</span></div><p>Dense, dark and packed with sunflower, flax and pumpkin seeds.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="visit">
+    <div class="in">
+      <div>
+        <div class="head"><h2>Come by</h2><p>214 Juniper Street. Walk-ins only, no orders over the phone.</p></div>
+        <ul id="hours">
+          <li><span>Tuesday to Friday</span><span>7am to 2pm</span></li>
+          <li><span>Saturday and Sunday</span><span>8am to 1pm</span></li>
+          <li><span>Monday</span><span>Closed</span></li>
+        </ul>
+      </div>
+      <div id="story">
+        <div class="head"><h2>Our story</h2></div>
+        <p>We started baking in a borrowed kitchen with one oven and a starter named Gus. Six years later Gus is still with us, and so are most of our first customers.</p>
+        <p>We buy our flour from a mill two hours north and change the menu with the seasons.</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="in">Juniper Street Bakery is a sample business made up for this demo.</div></footer>
+</body>
+</html>
