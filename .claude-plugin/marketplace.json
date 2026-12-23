@@ -1,0 +1,14 @@
+{
+  "name": "agbales",
+  "owner": {
+    "name": "agbales"
+  },
+  "description": "Claude Code plugins by agbales.",
+  "plugins": [
+    {
+      "name": "artifact-editable",
+      "source": "./",
+      "description": "Make the text on any claude.ai HTML artifact editable in place, saving each change as you type."
+    }
+  ]
+}

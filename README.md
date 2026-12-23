@@ -1,4 +1,4 @@
-# claude-artifact-editable
+# artifact-editable
 
 Claude Code skill that makes text on any Claude HTML artifact editable in place, with saved changes.
 
@@ -8,11 +8,21 @@ Claude Code skill that makes text on any Claude HTML artifact editable in place,
 
 ## Install
 
-```sh
-git clone https://github.com/agbales/claude-artifact-editable.git ~/.claude/skills/claude-artifact-editable
+In Claude Code, run:
+
+```
+/plugin install artifact-editable --marketplace agbales/claude-artifact-editable
 ```
 
-Claude Code needs the claude.ai artifacts connector, which provides the `claude-artifacts` tools.
+Or copy the files yourself:
+
+```sh
+git clone https://github.com/agbales/claude-artifact-editable.git ~/.claude/skills/artifact-editable
+```
+
+You also need the claude.ai artifacts connector turned on in Claude Code.
+
+To get updates automatically, open `/plugin`, go to **Marketplaces**, pick `agbales` and turn on auto-update. If you cloned, run `git pull` in that folder.
 
 ## Usage
 
@@ -32,9 +42,11 @@ Edits are saved in the artifact's own built-in database, one entry per piece of 
 ## Files
 
 - `SKILL.md`: the steps Claude follows.
+- `.claude-plugin/`: lets Claude Code install it as a plugin.
 - `editable.js`: the edit script added to the page.
 
 ## Limits
 
 - Doesn't work on artifacts made from a type (Docs, Slides, Design), which can't take added code.
 - Text that re-sorts, filters or redraws on click needs to be excluded.
+- Pages made of several files (extra images or files) lose their gallery preview picture.

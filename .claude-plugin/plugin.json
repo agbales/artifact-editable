@@ -1,0 +1,8 @@
+{
+  "name": "artifact-editable",
+  "description": "Make the text on any claude.ai HTML artifact editable in place, saving each change as you type.",
+  "author": {
+    "name": "agbales"
+  },
+  "repository": "https://github.com/agbales/claude-artifact-editable"
+}

@@ -1,5 +1,5 @@
 ---
-name: claude-artifact-editable
+name: artifact-editable
 description: Use when the user asks to make a claude.ai artifact editable — "make <artifact or link> editable", "let me edit the copy on this artifact", "add edit mode to this artifact" — or to bake/keep/apply/clear the text edits saved on one. ALSO use whenever the user asks Claude to change the text or copy of an HTML page artifact (reword a heading, fix a typo, update a paragraph): make the change, then set up edit mode if the page lacks it and say so. And use before changing the HTML of any artifact that already has edit mode, to bake its saved edits first. Adds an in-page edit mode (open the link with #edit, click text, type; each change saves to the artifact's own db, writable by owner and editors only), and folds saved edits back into the HTML on request.
 ---
 
@@ -12,7 +12,7 @@ link#edit --> text becomes editable --> typing --> db copy/<hash> {key, original
 page load ---------------------------------------> reads copy --> swaps in text whose original still matches
 ```
 
-The edit script is `editable.js`, next to this file. Use it as it is, and change only its `SEL` and `ROOT` constants.
+The edit script is `editable.js`, next to this file (`${CLAUDE_SKILL_DIR}/editable.js`). Use it as it is, and change only its `SEL` and `ROOT` constants.
 
 ## When the user asks Claude to change text on an artifact
 
@@ -62,7 +62,7 @@ Otherwise, a rewrite of an edited line silently hides the user's saved edit.
      - Publish both with `publish_files` (`index.html` from the scratch file, plus `thumb.jpg`), with `base_version` from step 4.
    - Otherwise (the page has other files, or is too large to read whole), make the script edits with `edit_version` on `index.html`. Tell the user the gallery picture is gone and that they can set one from the artifact's Share menu.
    - The script edits:
-     - Paste `editable.js` inside `<script>…</script>` just before `</body>`, after the page's own scripts. Put this comment directly above it, so any later reader of the HTML knows to check: `<!-- Edit mode (claude-artifact-editable): text edits are saved in this artifact's db collection "copy". Before changing this HTML, read that collection and bake the edits in. -->`
+     - Paste `editable.js` inside `<script>…</script>` just before `</body>`, after the page's own scripts. Put this comment directly above it, so any later reader of the HTML knows to check: `<!-- Edit mode (artifact-editable skill): text edits are saved in this artifact's db collection "copy". Before changing this HTML, read that collection and bake the edits in. -->`
      - Set `ROOT` to the page's main content container (`.wrap`, `main`, `#app`…), and set `SEL` to its text elements. Include class selectors for text spans the page uses (`.lede`, `.note`, `.hint`…). Never include buttons, links, form controls, or answer/choice text that the page saves.
      - Keys are `nearest ancestor id + child index path`. Add `id`s to large static sections that have none (header, each section) so keys survive small layout changes.
      - Don't use `#edit` if the page already routes on `location.hash`. Pick another free name and change `want()`.
