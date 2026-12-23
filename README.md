@@ -28,7 +28,7 @@ To get updates automatically, open `/plugin`, go to **Marketplaces**, pick `agba
 
 1. Ask Claude Code: **"make https://claude.ai/artifact/… editable"**
 2. Open the artifact with `#edit` on the end of the link.
-3. Click any text and type. Shift+Enter adds a line break.
+3. Click any text and type. Shift+Enter adds a line break. The up and down arrows move to the next or previous text.
 4. Click **Done** to leave edit mode.
 
 You can also just ask Claude to change some text on an artifact. It makes the change, turns on edit mode if the page doesn't have it, and tells you.

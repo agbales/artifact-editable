@@ -153,6 +153,37 @@
     return { show: on => { el.hidden = !on; }, say, flash };
   }
 
+  // ---- Arrow keys between texts -------------------------------------------
+  // Is the caret on the first line (dir -1) or last line (dir 1) of el?
+  function caretOnEdge(el, dir) {
+    const sel = getSelection();
+    if (!sel.rangeCount || !sel.isCollapsed) return false;
+    const caret = sel.getRangeAt(0);
+    const all = document.createRange(); all.selectNodeContents(el);
+    const lines = all.getClientRects(), at = caret.getClientRects()[0];
+    if (!lines.length || !at) {
+      // No layout to measure (empty text, or caret after a line break): fall back to the caret's position in the text.
+      const before = document.createRange(); before.setStart(el, 0); before.setEnd(caret.startContainer, caret.startOffset);
+      const pos = before.toString().length;
+      return dir < 0 ? pos === 0 : pos >= el.textContent.length;
+    }
+    const half = at.height / 2;
+    return dir < 0 ? at.top <= lines[0].top + half : at.bottom >= lines[lines.length - 1].bottom - half;
+  }
+
+  // The next (dir 1) or previous (dir -1) editable text that's visible on the page.
+  function neighbour(list, el, dir) {
+    for (let i = list.indexOf(el) + dir; i >= 0 && i < list.length; i += dir) {
+      if (list[i].getClientRects().length) return list[i];
+    }
+    return null;
+  }
+
+  function placeCaret(el, atEnd) {
+    const r = document.createRange(); r.selectNodeContents(el); r.collapse(!atEnd);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  }
+
   // ---- Edit mode ---------------------------------------------------------
   const targets = collectTargets();
   const env = { hasClaude: !!(window.claude && window.claude.use), store: null, ready: false };
@@ -219,10 +250,17 @@
       if (el.textContent !== shownText(el)) commit(el); else render(el);
     });
     // Enter and Escape finish editing. Shift+Enter adds a line break.
+    // Down on the last line moves to the next text, Up on the first line to the previous one.
     root.addEventListener("keydown", e => {
       const el = targetOf(e); if (!el) return;
       if (e.key === "Enter" && e.shiftKey) { el.classList.add("breaks"); return; }
-      if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); el.blur(); }
+      if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); el.blur(); return; }
+      const dir = { ArrowDown: 1, ArrowUp: -1 }[e.key];
+      if (!dir || e.shiftKey || e.altKey || e.metaKey || e.ctrlKey || !caretOnEdge(el, dir)) return;
+      const next = neighbour(targets, el, dir); if (!next) return;
+      e.preventDefault();
+      next.focus();
+      placeCaret(next, dir < 0);
     });
     // Clicking a label would move focus to its input; keep the caret in the label instead.
     root.addEventListener("click", e => { if (targetOf(e) && e.target.closest("label")) e.preventDefault(); }, true);
