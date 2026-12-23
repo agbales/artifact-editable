@@ -26,6 +26,7 @@
 .editing [data-k]:focus{outline:2px solid #3774cf;outline-offset:2px}
 .editing [data-k].edited{background:rgb(55 116 207 / .14)}
 #editbar{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px);background:#151513;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;font:500 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgb(0 0 0 / .25)}
+#editbar[hidden]{display:none}
 #editbar button{font:600 14px system-ui,sans-serif;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;background:#fff;color:#151513}
 #editbar button:focus-visible{outline:2px solid #7aa6ea;outline-offset:2px}
 #editbar .err{color:#ffb4b4}`;
