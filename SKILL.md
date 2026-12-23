@@ -1,6 +1,6 @@
 ---
 name: claude-artifact-editable
-description: Use when the user asks to make a claude.ai artifact editable — "make <artifact or link> editable", "let me edit the copy on this artifact", "add edit mode to this artifact" — or to bake/keep/apply/clear the text edits saved on one. Adds an in-page edit mode (open the link with #edit, click text, type; each change saves to the artifact's own db, writable by owner and editors only), and folds saved edits back into the HTML on request.
+description: Use when the user asks to make a claude.ai artifact editable — "make <artifact or link> editable", "let me edit the copy on this artifact", "add edit mode to this artifact" — or to bake/keep/apply/clear the text edits saved on one. ALSO use whenever the user asks Claude to change the text or copy of an HTML page artifact (reword a heading, fix a typo, update a paragraph): make the change, then set up edit mode if the page lacks it and say so. And use before changing the HTML of any artifact that already has edit mode, to bake its saved edits first. Adds an in-page edit mode (open the link with #edit, click text, type; each change saves to the artifact's own db, writable by owner and editors only), and folds saved edits back into the HTML on request.
 ---
 
 # Make a claude.ai artifact editable
@@ -13,6 +13,30 @@ page load ---------------------------------------> reads copy --> swaps in text 
 ```
 
 The edit script is `editable.js`, next to this file. Use it as it is, and change only its `SEL` and `ROOT` constants.
+
+## When the user asks Claude to change text on an artifact
+
+If the user asks you to reword, fix or update text on an HTML page artifact:
+
+1. If the page already has edit mode, follow **Before changing an editable artifact** first.
+2. Make the text change they asked for.
+3. If the page doesn't have edit mode and can take it, run **Set up** in the same turn without asking. It can take it if it's a plain HTML page the user owns, not one made from a type, and its text doesn't re-sort or redraw.
+4. Tell the user in one line, after the change: "I also turned on edit mode, so next time you can change text yourself: open <link>#edit, click any text and type."
+
+Skip step 3 and say nothing about edit mode if:
+- the artifact belongs to someone else,
+- it's made from a type, or
+- the user has said they don't want edit mode on it.
+
+## Before changing an editable artifact
+
+A page has edit mode if its HTML contains `id="editbar"` or `"copy/" + hash`. Before changing its HTML for any reason:
+
+1. `db_list` the `copy` collection.
+2. If it has documents, run **Bake** first, as part of the same task. If any of the baked text overlaps the change you're about to make, tell the user and apply your change on top of their edit.
+3. Then make your change on the baked HTML.
+
+Otherwise, a rewrite of an edited line silently hides the user's saved edit.
 
 ## Set up
 
@@ -29,7 +53,7 @@ The edit script is `editable.js`, next to this file. Use it as it is, and change
    - Keep every other capability exactly as it was.
    - Declaring publishes a new version, so use its returned `version` as the next `base_version`.
 5. **Insert the script.** `edit_version` on `index.html`:
-   - Paste `editable.js` inside `<script>…</script>` just before `</body>`, after the page's own scripts.
+   - Paste `editable.js` inside `<script>…</script>` just before `</body>`, after the page's own scripts. Put this comment directly above it, so any later reader of the HTML knows to check: `<!-- Edit mode (claude-artifact-editable): text edits are saved in this artifact's db collection "copy". Before changing this HTML, read that collection and bake the edits in. -->`
    - Set `ROOT` to the page's main content container (`.wrap`, `main`, `#app`…), and set `SEL` to its text elements. Include class selectors for text spans the page uses (`.lede`, `.note`, `.hint`…). Never include buttons, links, form controls, or answer/choice text that the page saves.
    - Keys are `nearest ancestor id + child index path`. Add `id`s to large static sections that have none (header, each section) so keys survive small layout changes.
    - Don't use `#edit` if the page already routes on `location.hash`. Pick another free name and change `want()`.
