@@ -33,7 +33,6 @@ Edits are saved in the artifact's own built-in database, one entry per piece of 
 
 - `SKILL.md`: the steps Claude follows.
 - `editable.js`: the edit script added to the page.
-- `example/index.html`: a plain demo page (a made-up bakery) to try the skill on.
 
 ## Limits
 
