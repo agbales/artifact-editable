@@ -52,12 +52,21 @@ Otherwise, a rewrite of an edited line silently hides the user's saved edit.
    - Merge `{"path":"copy","read":"view","write":"admin"}` into `db.rules`, keeping any rules already there. Add `db: {rules:[that rule]}` if the page has no db.
    - Keep every other capability exactly as it was.
    - Declaring publishes a new version, so use its returned `version` as the next `base_version`.
-5. **Insert the script.** `edit_version` on `index.html`:
-   - Paste `editable.js` inside `<script>…</script>` just before `</body>`, after the page's own scripts. Put this comment directly above it, so any later reader of the HTML knows to check: `<!-- Edit mode (claude-artifact-editable): text edits are saved in this artifact's db collection "copy". Before changing this HTML, read that collection and bake the edits in. -->`
-   - Set `ROOT` to the page's main content container (`.wrap`, `main`, `#app`…), and set `SEL` to its text elements. Include class selectors for text spans the page uses (`.lede`, `.note`, `.hint`…). Never include buttons, links, form controls, or answer/choice text that the page saves.
-   - Keys are `nearest ancestor id + child index path`. Add `id`s to large static sections that have none (header, each section) so keys survive small layout changes.
-   - Don't use `#edit` if the page already routes on `location.hash`. Pick another free name and change `want()`.
-   - As the last edit, update the page's `<meta name="claude:search">` to mention that the page's text can be changed in place with `#edit` (add the tag if it's missing).
+5. **Insert the script and a preview picture.** Turning on db stops claude.ai's automatic gallery and link-preview screenshot, so the page gets its own picture in the same publish:
+   - Call `list_files`. If the artifact is `index.html` alone and `read_artifact` returns it whole, save it to a scratch file (never in a repo). Make the script edits below in that file, then add the preview:
+     - Skip the preview if the page already has `<link rel="artifact-thumbnail"`.
+     - Render it: `"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars --window-size=1200,630 --virtual-time-budget=4000 --screenshot=<scratch>/thumb.png file://<scratch>/page.html`
+     - Convert it: `sips -s format jpeg -s formatOptions 80 thumb.png --out thumb.jpg` (must be under 1 MB).
+     - Look at it before using it: it must show the page, with no one's saved data in it.
+     - Add `<link rel="artifact-thumbnail" href="thumb.jpg">` right after `<title>`.
+     - Publish both with `publish_files` (`index.html` from the scratch file, plus `thumb.jpg`), with `base_version` from step 4.
+   - Otherwise (the page has other files, or is too large to read whole), make the script edits with `edit_version` on `index.html`. Tell the user the gallery picture is gone and that they can set one from the artifact's Share menu.
+   - The script edits:
+     - Paste `editable.js` inside `<script>…</script>` just before `</body>`, after the page's own scripts. Put this comment directly above it, so any later reader of the HTML knows to check: `<!-- Edit mode (claude-artifact-editable): text edits are saved in this artifact's db collection "copy". Before changing this HTML, read that collection and bake the edits in. -->`
+     - Set `ROOT` to the page's main content container (`.wrap`, `main`, `#app`…), and set `SEL` to its text elements. Include class selectors for text spans the page uses (`.lede`, `.note`, `.hint`…). Never include buttons, links, form controls, or answer/choice text that the page saves.
+     - Keys are `nearest ancestor id + child index path`. Add `id`s to large static sections that have none (header, each section) so keys survive small layout changes.
+     - Don't use `#edit` if the page already routes on `location.hash`. Pick another free name and change `want()`.
+     - As the last edit, update the page's `<meta name="claude:search">` to mention that the page's text can be changed in place with `#edit` (add the tag if it's missing).
 6. **Verify.**
    - `db_write` with `asLevel: "interact"` setting `copy/permtest` must be refused (it reports `not-found`). If it succeeds, the rule didn't take: delete the document and fix step 4.
    - Pull the inserted script out of the page and run `node --check` on it.
