@@ -16,6 +16,8 @@
 
   // ---- Text helpers ------------------------------------------------------
   const norm = s => s.replace(/\s+/g, " ").trim();
+  // Like norm, but keeps the line breaks a person typed with Shift+Enter.
+  const clean = s => s.split("\n").map(norm).join("\n").replace(/^\n+|\n+$/g, "");
   const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
   const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
@@ -37,9 +39,17 @@
     return !el.childElementCount && el.textContent.trim() && !el.closest("button,a,select,dialog,[data-no-edit]");
   }
 
+  // orig is the text exactly as the HTML has it, used to match saved edits.
+  // base is the same text with source line breaks flattened to spaces, which looks
+  // identical, so the only breaks that ever show are ones a person typed.
   function collectTargets() {
     const found = [...root.querySelectorAll(SEL)].filter(isEditable);
-    for (const el of found) { el.dataset.k = keyOf(el); el.dataset.orig = el.textContent; }
+    for (const el of found) {
+      el.dataset.k = keyOf(el);
+      el.dataset.orig = el.textContent;
+      el.dataset.base = el.textContent.replace(/\s*\n\s*/g, " ");
+      if (el.textContent !== el.dataset.base) el.textContent = el.dataset.base;
+    }
     return found;
   }
 
@@ -50,19 +60,23 @@
   // The text an element should show: its saved edit, if that edit was made on today's HTML.
   function shownText(el) {
     const edit = saved[el.dataset.k];
-    return edit && edit.original === el.dataset.orig ? edit.text : el.dataset.orig;
+    return edit && edit.original === el.dataset.orig ? edit.text : el.dataset.base;
   }
 
   function render(el) {
     const text = shownText(el);
-    el.classList.toggle("edited", text !== el.dataset.orig);
+    el.classList.toggle("edited", text !== el.dataset.base);
+    el.classList.toggle("breaks", text.includes("\n"));
     if (el !== document.activeElement && el.textContent !== text) el.textContent = text;
   }
 
   // The edit to store for what the element now holds: null when it's empty or matches the original.
+  // Keeps a leading or trailing space the original had, since it may separate it from its neighbour.
   function editFrom(el) {
-    const original = el.dataset.orig, text = norm(el.textContent);
-    return !text || text === norm(original) ? null : { original, text: el.textContent };
+    const original = el.dataset.orig, body = clean(el.textContent);
+    if (!body || body === norm(original)) return null;
+    const pad = edge => (edge.test(original) ? " " : "");
+    return { original, text: pad(/^\s/) + body + pad(/\s$/) };
   }
 
   // ---- Database ----------------------------------------------------------
@@ -106,21 +120,25 @@
     return /permission|denied|forbidden|not.?found/i.test(`${e && e.code} ${e && e.message}`);
   }
 
-  // ---- Status bar --------------------------------------------------------
-  function createBar(onDone) {
+  // ---- Styles ------------------------------------------------------------
+  function addStyles() {
     const css = document.createElement("style");
     css.textContent = `
 .editing [data-k]{cursor:text;border-radius:3px}
 .editing [data-k]:hover{outline:1px dashed #3774cf;outline-offset:2px}
 .editing [data-k]:focus{outline:2px solid #3774cf;outline-offset:2px}
 .editing [data-k].edited{background:rgb(55 116 207 / .14)}
+[data-k].breaks{white-space:pre-line}
 #editbar{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:2147483000;display:flex;gap:12px;align-items:center;flex-wrap:wrap;max-width:calc(100vw - 32px);background:#151513;color:#fff;border-radius:999px;padding:8px 8px 8px 18px;font:500 14px/1.3 system-ui,sans-serif;box-shadow:0 6px 24px rgb(0 0 0 / .25)}
 #editbar[hidden]{display:none}
 #editbar button{font:600 14px system-ui,sans-serif;border:0;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;background:#fff;color:#151513}
 #editbar button:focus-visible{outline:2px solid #7aa6ea;outline-offset:2px}
 #editbar .err{color:#ffb4b4}`;
     document.head.append(css);
+  }
 
+  // ---- Status bar --------------------------------------------------------
+  function createBar(onDone) {
     const el = document.createElement("div");
     el.id = "editbar";
     el.hidden = true;
@@ -139,6 +157,7 @@
   const targets = collectTargets();
   const env = { hasClaude: !!(window.claude && window.claude.use), store: null, ready: false };
   let editing = false;
+  addStyles();
   const bar = createBar(leaveEditMode);
   const editableMode = (() => { const d = document.createElement("div"); try { d.contentEditable = "plaintext-only"; } catch (e) {} return d.contentEditable === "plaintext-only" ? "plaintext-only" : "true"; })();
 
@@ -186,18 +205,24 @@
 
     root.addEventListener("input", e => {
       const el = targetOf(e); if (!el) return;
+      // Browsers without plaintext-only editing insert <br> or <div>: turn them back into line breaks.
+      if (el.childElementCount) el.textContent = el.innerText;
+      el.classList.toggle("breaks", el.textContent.includes("\n"));
       clearTimeout(timers[el.dataset.k]);
       timers[el.dataset.k] = setTimeout(() => commit(el), SAVE_DELAY_MS);
     });
     root.addEventListener("focusout", e => {
       const el = targetOf(e); if (!el) return;
       clearTimeout(timers[el.dataset.k]);
-      if (!editFrom(el)) el.textContent = el.dataset.orig;
+      const edit = editFrom(el);
+      el.textContent = edit ? edit.text : el.dataset.base;
       if (el.textContent !== shownText(el)) commit(el); else render(el);
     });
+    // Enter and Escape finish editing. Shift+Enter adds a line break.
     root.addEventListener("keydown", e => {
-      const el = targetOf(e);
-      if (el && (e.key === "Escape" || e.key === "Enter")) { e.preventDefault(); el.blur(); }
+      const el = targetOf(e); if (!el) return;
+      if (e.key === "Enter" && e.shiftKey) { el.classList.add("breaks"); return; }
+      if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); el.blur(); }
     });
     // Clicking a label would move focus to its input; keep the caret in the label instead.
     root.addEventListener("click", e => { if (targetOf(e) && e.target.closest("label")) e.preventDefault(); }, true);

@@ -70,7 +70,7 @@ Otherwise, a rewrite of an edited line silently hides the user's saved edit.
 6. **Verify.**
    - `db_write` with `asLevel: "interact"` setting `copy/permtest` must be refused (it reports `not-found`). If it succeeds, the rule didn't take: delete the document and fix step 4.
    - Pull the inserted script out of the page and run `node --check` on it.
-7. **Report.** Say you updated the artifact (never "published"), and give the edit link `https://claude.ai/artifact/<id>#edit`. Add the controls: click text to edit, a blue tint marks edited text, the bottom bar shows save status, **Done** leaves edit mode. Clearing a box or retyping the original undoes that edit. Only the owner and editors can save.
+7. **Report.** Say you updated the artifact (never "published"), and give the edit link `https://claude.ai/artifact/<id>#edit`. Add the controls: click text to edit, Shift+Enter adds a line break, Enter or Escape finishes, a blue tint marks edited text, the bottom bar shows save status, **Done** leaves edit mode. Clearing a box or retyping the original undoes that edit. Only the owner and editors can save.
 
 ## Bake edits into the HTML
 
@@ -78,8 +78,8 @@ When the user says bake, keep, apply, or make permanent:
 
 1. `db_list` the `copy` collection. Each document has `key`, `original`, `text`, and a `version`.
 2. `read_artifact`. For each document, find `original` in the source:
-   - In HTML text: replace it with `text`, escaping `& < >`.
-   - In a JSON data block or a JS string: replace it there, escaping for that context (JSON: `"` and `\`, and write `<` as `\u003c`).
+   - In HTML text: replace it with `text`, escaping `& < >`. Write each line break (`\n`, typed with Shift+Enter) as `<br>`.
+   - In a JSON data block or a JS string: replace it there, escaping for that context (JSON: `"` and `\`, and write `<` as `\u003c`). Keep line breaks as `\n`, and make sure the element that shows the text has `white-space: pre-line`, or the breaks won't show.
    - Found more than once, or not at all: use the `key` path to pick the right one. If it's still unclear, list it and ask.
 3. Show the user each change as `before → after`, then apply them all in one `edit_version`.
 4. Delete the baked documents with `db_write` (`op: "delete"`, `ifVersion` from step 1; up to 50 ops per call, one call at a time). Leave the edit script in place unless the user asks to remove edit mode.
