@@ -11,13 +11,13 @@ Claude Code skill that makes text on any Claude HTML artifact editable in place,
 In Claude Code, run:
 
 ```
-/plugin install artifact-editable --marketplace agbales/claude-artifact-editable
+/plugin install artifact-editable --marketplace agbales/artifact-editable
 ```
 
 Or copy the files yourself:
 
 ```sh
-git clone https://github.com/agbales/claude-artifact-editable.git ~/.claude/skills/artifact-editable
+git clone https://github.com/agbales/artifact-editable.git ~/.claude/skills/artifact-editable
 ```
 
 You also need the claude.ai artifacts connector turned on in Claude Code.
